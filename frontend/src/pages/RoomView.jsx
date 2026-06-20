@@ -35,10 +35,31 @@ const RoomView = () => {
     if (mySeat) setMuted(mySeat.isMuted);
   }, [mySeat?.isMuted, setMuted]);
 
-  // When roomUpdated confirms I'm on a seat, announce ready for voice
+  // When seated, announce ready for voice
   useEffect(() => {
     if (isSeated) announceReady();
   }, [isSeated, announceReady]);
+
+  // Keep screen on while in the room (prevents screen timeout killing voice)
+  useEffect(() => {
+    let wakeLock = null;
+    const requestWakeLock = async () => {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch {}
+    };
+    requestWakeLock();
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') requestWakeLock();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      wakeLock?.release();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, []);
 
   useEffect(() => {
     dispatch(fetchRoom(roomId));
