@@ -1,0 +1,11 @@
+{
+  "name": "you-and-me",
+  "version": "1.0.0",
+  "description": "YOU&ME - Social Voice Chat Application",
+  "private": true,
+  "scripts": {
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "install:all": "cd backend && npm install && cd ../frontend && npm install"
+  }
+}
